@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Online Exam: {{ course['name'] }} | Scorer AI{% endblock %}
+{% block content %}
+<section class="dash-head">
+  <div>
+    <span class="eyebrow">ONLINE EXAMINATION ENGINE</span>
+    <h1>{{ exam['title'] }}</h1>
+    <p>{{ course['code'] }} • {{ course['name'] }} • Instructor: {{ course['teacher'] }}</p>
+  </div>
+  <div style="display: flex; gap: 12px; align-items: center;">
+    <div class="exam-timer" id="exam-timer-box">
+      <span class="spark">⏱</span> Time Remaining: <b id="timer-display">15:00</b>
+    </div>
+    <a href="{{ url_for('student_dashboard') }}" class="btn secondary sm">← Student Dashboard</a>
+  </div>
+</section>
+
+{% if past_attempt %}
+<div class="panel ai-panel" style="margin-bottom: 25px; border-left: 4px solid #5eead4;">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <div>
+      <span class="eyebrow" style="color: #5eead4;">PREVIOUS ATTEMPT RECORDED</span>
+      <h3 style="margin: 4px 0 0; color: #fff;">Latest Score: {{ past_attempt['percentage'] }}% ({{ past_attempt['score'] }} / {{ past_attempt['max_score'] }} Marks)</h3>
+      <p style="margin: 4px 0 0; font-size: 13px; color: #cbd5e1;">Completed on {{ past_attempt['completed_at'] }}. Retaking will overwrite your latest exam score.</p>
+    </div>
+    <span class="grade-badge {% if past_attempt['percentage'] >= 75 %}grade-ap{% elif past_attempt['percentage'] >= 50 %}grade-b{% else %}grade-f{% endif %}" style="font-size: 16px; padding: 6px 14px;">
+      {% if past_attempt['percentage'] >= 90 %}Grade O
+      {% elif past_attempt['percentage'] >= 80 %}Grade A+
+      {% elif past_attempt['percentage'] >= 70 %}Grade A
+      {% elif past_attempt['percentage'] >= 60 %}Grade B+
+      {% elif past_attempt['percentage'] >= 50 %}Grade B
+      {% else %}Grade F{% endif %}
+    </span>
+  </div>
+</div>
+{% endif %}
+
+<form method="POST" action="{{ url_for('online_exam', course_id=course['id']) }}" id="exam-form">
+  <div class="exam-container">
+    {% for q in questions %}
+      <div class="exam-q-card">
+        <div class="q-header">
+          <span class="q-num">Question {{ loop.index }} of {{ questions|length }}</span>
+          <span class="q-points">25 Marks</span>
+        </div>
+        
+        <h3 class="q-text">{{ q['question'] }}</h3>
+
+        <div class="q-options">
+          <label class="q-option">
+            <input type="radio" name="q_{{ q['id'] }}" value="A" required>
+            <span class="opt-label">A</span>
+            <span class="opt-text">{{ q['opt_a'] }}</span>
+          </label>
+
+          <label class="q-option">
+            <input type="radio" name="q_{{ q['id'] }}" value="B" required>
+            <span class="opt-label">B</span>
+            <span class="opt-text">{{ q['opt_b'] }}</span>
+          </label>
+
+          <label class="q-option">
+            <input type="radio" name="q_{{ q['id'] }}" value="C" required>
+            <span class="opt-label">C</span>
+            <span class="opt-text">{{ q['opt_c'] }}</span>
+          </label>
+
+          <label class="q-option">
+            <input type="radio" name="q_{{ q['id'] }}" value="D" required>
+            <span class="opt-label">D</span>
+            <span class="opt-text">{{ q['opt_d'] }}</span>
+          </label>
+        </div>
+      </div>
+    {% endfor %}
+
+    <div class="exam-footer">
+      <div style="font-size: 13.5px; color: var(--muted);">
+        All questions are mandatory. Instant AI scoring and percentage updates occur upon submission.
+      </div>
+      <button type="submit" class="btn primary" id="btn-submit-exam">
+        🚀 Submit Exam & Grade Instantly →
+      </button>
+    </div>
+  </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  let durationSeconds = 15 * 60; // 15 minutes
+  const timerDisplay = document.getElementById('timer-display');
+  const examForm = document.getElementById('exam-form');
+
+  const timerInterval = setInterval(function () {
+    durationSeconds--;
+    if (durationSeconds <= 0) {
+      clearInterval(timerInterval);
+      alert('Time is up! Your answers will now be submitted automatically.');
+      examForm.submit();
+      return;
+    }
+
+    const minutes = Math.floor(durationSeconds / 60);
+    const seconds = durationSeconds % 60;
+    timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+    if (durationSeconds <= 120) {
+      document.getElementById('exam-timer-box').style.background = '#fee2e2';
+      document.getElementById('exam-timer-box').style.color = '#dc2626';
+    }
+  }, 1000);
+});
+</script>
+{% endblock %}

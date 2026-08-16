@@ -1,13 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Teacher Dashboard | Scorer AI{% endblock %}
+{% block title %}Faculty Dashboard | Scorer AI{% endblock %}
 {% block content %}
 <section class="dash-head">
   <div>
-    <span class="eyebrow">TEACHER DASHBOARD</span>
-    <h1>Class Intelligence & Marks Entry.</h1>
-    <p>Record student marks, calculate accurate percentages, and monitor AI-powered academic risk indicators.</p>
+    <span class="eyebrow">FACULTY & TEACHER DASHBOARD</span>
+    <h1>Class Intelligence & Assessment Management.</h1>
+    <p>Record student marks, publish course assignments, review student submissions, and monitor AI academic risk indicators.</p>
   </div>
-  <div class="teacher-tag">AI Monitoring Enabled</div>
+  <div style="display: flex; gap: 10px; align-items: center;">
+    <div class="teacher-tag">AI Monitoring Enabled</div>
+    <button class="btn secondary sm" onclick="window.print()">🖨 Print Class Report</button>
+  </div>
 </section>
 
 <!-- Teacher Quick Metric Cards -->
@@ -36,10 +39,24 @@
   </div>
   <div class="metric">
     <small>Academic Tools</small>
-    <a href="{{ url_for('calculator') }}" class="btn primary sm" style="margin-top: 10px; display: inline-block;">Open Marks Calculator →</a>
+    <a href="{{ url_for('calculator') }}" class="btn primary sm" style="margin-top: 10px; display: inline-block;">Open Calculator →</a>
     <em>Multi-subject percentage</em>
   </div>
 </div>
+
+<!-- Class Performance Distribution Chart -->
+<section class="panel" style="margin-bottom: 25px;">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">CLASS ANALYTICS</span>
+      <h2>Student Overall Performance Distribution</h2>
+    </div>
+    <small style="color: var(--muted); font-weight: 600;">Overall Weighted Scores Across All Enrolled Students</small>
+  </div>
+  <div style="height: 250px; position: relative;">
+    <canvas id="teacherClassChart"></canvas>
+  </div>
+</section>
 
 <!-- Marks Entry Section with Live Percentage Preview -->
 <section class="dashboard-grid marks-entry-section">
@@ -85,13 +102,13 @@
         </div>
 
         <div class="form-group">
-          <label for="assignment">Assignment Marks (out of 100)</label>
+          <label for="assignment">Assignment Marks (0-100)</label>
           <input type="number" step="0.5" min="0" max="100" name="assignment" id="assignment" class="calc-input" placeholder="e.g. 78" value="78" required>
           <small class="hint">Weightage: 30%</small>
         </div>
 
         <div class="form-group">
-          <label for="exam">Exam Marks (out of 100)</label>
+          <label for="exam">Exam Marks (0-100)</label>
           <input type="number" step="0.5" min="0" max="100" name="exam" id="exam" class="calc-input" placeholder="e.g. 82" value="82" required>
           <small class="hint">Weightage: 50%</small>
         </div>
@@ -129,9 +146,92 @@
     </div>
 
     <div class="ai-note" style="margin-top: 20px;">
-      Formula: <code>(20% Attendance + 30% Assignment + 50% Exam)</code>. Results are synced automatically with the student dashboard.
+      Formula: <code>(20% Attendance + 30% Assignment + 50% Exam)</code>. Synced with student portals automatically.
     </div>
   </div>
+</section>
+
+<!-- Publish Assignment Section -->
+<section class="panel" style="margin-top: 25px;">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">CURRICULUM MANAGEMENT</span>
+      <h2>Publish New Course Assignment</h2>
+    </div>
+  </div>
+
+  <form method="POST" action="{{ url_for('create_assignment') }}">
+    <div class="form-grid-3">
+      <div class="form-group">
+        <label for="assign_course">Select Course</label>
+        <select name="course_id" id="assign_course" class="calc-input" required>
+          {% for c in courses %}
+            <option value="{{ c.id }}">{{ c.code }} - {{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="assign_title">Assignment Title</label>
+        <input type="text" name="title" id="assign_title" class="calc-input" placeholder="e.g. Lab Exercise 4: Heuristic Search" required>
+      </div>
+
+      <div class="form-group">
+        <label for="assign_due">Due Date</label>
+        <input type="text" name="due_date" id="assign_due" class="calc-input" placeholder="e.g. Nov 25, 2026" required>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-top: 15px;">
+      <label for="assign_desc">Instructions & Description</label>
+      <textarea name="description" id="assign_desc" rows="2" class="calc-input" placeholder="Provide problem details and guidelines for students..." required style="resize: vertical;"></textarea>
+    </div>
+
+    <div style="margin-top: 15px;">
+      <button type="submit" class="btn primary">📢 Publish Assignment to Students</button>
+    </div>
+  </form>
+</section>
+
+<!-- Submitted Assignments Review List -->
+<section class="panel" style="margin-top: 25px;">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">STUDENT SUBMISSIONS</span>
+      <h2>Recently Evaluated Assignments & AI Feedback</h2>
+    </div>
+  </div>
+
+  {% if submissions %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Roll No</th>
+            <th>Assignment</th>
+            <th>Submission Snippet</th>
+            <th>AI Grade</th>
+            <th>Evaluated Feedback</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sub in submissions %}
+            <tr>
+              <td><b>{{ sub['student_name'] }}</b></td>
+              <td><code>{{ sub['roll_no'] }}</code></td>
+              <td><b>{{ sub['course_code'] }}</b>: {{ sub['assignment_title'] }}</td>
+              <td style="max-width: 250px; font-size: 12.5px; color: var(--muted);">{{ sub['submission_text'][:70] }}...</td>
+              <td><b style="color: var(--blue);">{{ sub['grade'] }}%</b></td>
+              <td style="font-size: 12px; color: #166534;">{{ sub['feedback'] }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color: var(--muted); font-size: 14px;">No student submissions recorded yet.</p>
+  {% endif %}
 </section>
 
 <!-- Student Performance & Intelligence Table -->
@@ -140,10 +240,6 @@
     <div>
       <span class="eyebrow">STUDENT PERFORMANCE</span>
       <h2>Class Intelligence & Academic Risk Analysis</h2>
-    </div>
-    <div style="display: flex; gap: 10px;">
-      <a href="{{ url_for('calculator') }}" class="btn secondary sm">🖩 Marks Calculator</a>
-      <button class="btn secondary sm" onclick="window.print()">Print Report</button>
     </div>
   </div>
 
@@ -217,7 +313,6 @@ document.addEventListener('DOMContentLoaded', function () {
     previewPct.innerHTML = `${boundedPct.toFixed(1)}<span>%</span>`;
     previewBar.style.width = `${boundedPct}%`;
 
-    // Grade preview
     let grade = 'F';
     if (boundedPct >= 90) grade = 'O';
     else if (boundedPct >= 80) grade = 'A+';
@@ -227,7 +322,6 @@ document.addEventListener('DOMContentLoaded', function () {
     else if (boundedPct >= 40) grade = 'C';
     previewGrade.textContent = grade;
 
-    // Risk preview
     let riskScore = 0;
     if (att < 75) riskScore += 2;
     if (assign < 60) riskScore += 1;
@@ -254,7 +348,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (inp) inp.addEventListener('input', calculatePreview);
   });
 
-  // Quick edit button handler
   document.querySelectorAll('.btn-quick-edit').forEach(btn => {
     btn.addEventListener('click', function () {
       const studentId = this.dataset.studentId;
@@ -262,9 +355,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const assign = this.dataset.assign;
       const exam = this.dataset.exam;
 
-      if (studentSelect) {
-        studentSelect.value = studentId;
-      }
+      if (studentSelect) studentSelect.value = studentId;
       if (attInput && att) attInput.value = att;
       if (assignInput && assign) assignInput.value = assign;
       if (examInput && exam) examInput.value = exam;
@@ -275,6 +366,37 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   calculatePreview();
+
+  // Class chart
+  const teacherCtx = document.getElementById('teacherClassChart');
+  if (teacherCtx) {
+    const studentNames = [{% for r in rows %}"{{ r['name'] }}",{% endfor %}];
+    const overallScores = [{% for r in rows %}{{ r['overall'] }},{% endfor %}];
+    const riskColors = [{% for r in rows %}"{% if r['risk'] == 'High' %}#dc3d4b{% elif r['risk'] == 'Medium' %}#f59e0b{% else %}#13a66a{% endif %}",{% endfor %}];
+
+    new Chart(teacherCtx, {
+      type: 'bar',
+      data: {
+        labels: studentNames,
+        datasets: [{
+          label: 'Overall Score (%)',
+          data: overallScores,
+          backgroundColor: riskColors,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, max: 100 }
+        },
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+  }
 });
 </script>
 {% endblock %}

@@ -1,15 +1,87 @@
 {% extends "base.html" %}
-{% block title %}Courses | Scorer AI{% endblock %}
+{% block title %}Courses Catalog | Scorer AI{% endblock %}
 {% block content %}
-<section class="page-title"><span class="eyebrow">ACADEMIC CATALOG</span><h1>Explore Courses</h1><p>Searchable course catalog with teachers and course codes.</p></section>
-<section class="course-grid">
-{% for c in courses %}
-  <article class="course-card">
-    <div class="course-code">{{ c['code'] }}</div>
-    <h3>{{ c['name'] }}</h3>
-    <p>Instructor: {{ c['teacher'] }}</p>
-    <a href="{{ url_for('login') }}">Enroll / Access →</a>
-  </article>
-{% endfor %}
+<section class="page-title">
+  <span class="eyebrow">ACADEMIC CATALOG</span>
+  <h1>Explore Curriculum Courses</h1>
+  <p>Searchable course catalog with detailed syllabi, instructor profiles, schedules, and online quizzes.</p>
 </section>
+
+<!-- Search & Category Filter Controls -->
+<section class="course-filter-bar">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="course-search-input" placeholder="Search by course name, code (e.g. CS201), or instructor..." value="{{ search_query }}">
+  </div>
+
+  <div class="category-pills">
+    <a href="{{ url_for('courses') }}" class="cat-pill {% if not selected_category or selected_category == 'All' %}active{% endif %}">All Categories</a>
+    {% for cat in categories %}
+      <a href="{{ url_for('courses', category=cat) }}" class="cat-pill {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Course Cards Grid -->
+<section class="course-grid" id="course-grid">
+{% if courses %}
+  {% for c in courses %}
+    <article class="course-card" data-name="{{ c['name']|lower }}" data-code="{{ c['code']|lower }}" data-teacher="{{ c['teacher']|lower }}" data-cat="{{ c['category']|lower }}">
+      <div class="course-top">
+        <span class="course-code">{{ c['code'] }}</span>
+        <span class="course-rating">★ {{ c['rating'] }}</span>
+      </div>
+      <h3>{{ c['name'] }}</h3>
+      <p>{{ c['description'] }}</p>
+      
+      <div class="course-meta">
+        <div><span>Instructor:</span> <b>{{ c['teacher'] }}</b></div>
+        <div><span>Category:</span> <b>{{ c['category'] }}</b></div>
+        <div><span>Credits:</span> <b>{{ c['credits'] }} Units</b></div>
+      </div>
+
+      <div class="course-actions">
+        <a href="{{ url_for('course_details', course_id=c['id']) }}" class="btn secondary sm">View Details & Syllabus →</a>
+        {% if session.get('role') == 'student' %}
+          <form method="POST" action="{{ url_for('enroll_course', course_id=c['id']) }}" style="display: inline;">
+            <button type="submit" class="btn primary sm">Enroll</button>
+          </form>
+        {% endif %}
+      </div>
+    </article>
+  {% endfor %}
+{% else %}
+  <div style="grid-column: 1 / -1; text-align: center; padding: 40px; background: #fff; border-radius: 18px; border: 1px solid var(--line);">
+    <h3 style="margin: 0; color: var(--navy);">No courses match your filter.</h3>
+    <p style="color: var(--muted); margin: 6px 0 16px;">Try searching for another keyword or clear the category filters.</p>
+    <a href="{{ url_for('courses') }}" class="btn secondary sm">Reset All Filters</a>
+  </div>
+{% endif %}
+</section>
+
+<!-- Client-side instantaneous search filtering -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const searchInput = document.getElementById('course-search-input');
+  const cards = document.querySelectorAll('.course-card');
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      const q = this.value.trim().toLowerCase();
+      cards.forEach(card => {
+        const name = card.dataset.name || '';
+        const code = card.dataset.code || '';
+        const teacher = card.dataset.teacher || '';
+        const cat = card.dataset.cat || '';
+
+        if (!q || name.includes(q) || code.includes(q) || teacher.includes(q) || cat.includes(q)) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  }
+});
+</script>
 {% endblock %}

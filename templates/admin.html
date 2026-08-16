@@ -1,18 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Admin Dashboard | Scorer AI{% endblock %}
+{% block title %}Admin Dashboard & Operations | Scorer AI{% endblock %}
 {% block content %}
 <section class="dash-head">
   <div>
-    <span class="eyebrow">ADMINISTRATION</span>
-    <h1>Institution Overview & Analytics.</h1>
-    <p>Academic operations, student marks monitoring, and institution-level performance at a glance.</p>
+    <span class="eyebrow">ADMINISTRATION & OPERATIONS</span>
+    <h1>Institution Overview & Full Management.</h1>
+    <p>Academic operations, student/faculty records, course catalog management, and direct score overrides.</p>
   </div>
   <div style="display: flex; gap: 10px; align-items: center;">
     <div class="teacher-tag">System Healthy</div>
     <a href="{{ url_for('calculator') }}" class="btn secondary sm">🖩 Marks Calculator</a>
+    <button class="btn secondary sm" onclick="window.print()">🖨 Print Institution Report</button>
   </div>
 </section>
 
+<!-- Admin KPI Metrics -->
 <div class="metric-grid admin-metrics">
   <div class="metric">
     <small>Students</small>
@@ -20,14 +22,14 @@
     <em>Registered learners</em>
   </div>
   <div class="metric">
-    <small>Teachers</small>
+    <small>Faculty & Teachers</small>
     <strong>{{ teachers }}</strong>
     <em>Academic staff</em>
   </div>
   <div class="metric">
-    <small>Courses</small>
+    <small>Active Courses</small>
     <strong>{{ course_count }}</strong>
-    <em>Active curriculum</em>
+    <em>Curriculum subjects</em>
   </div>
   <div class="metric ai">
     <small>Institution Score</small>
@@ -36,10 +38,11 @@
   </div>
 </div>
 
+<!-- Aggregates & AI Insights -->
 <section class="dashboard-grid">
   <div class="panel">
-    <span class="eyebrow">ANALYTICS</span>
-    <h2>Academic Health & Aggregate Metrics</h2>
+    <span class="eyebrow">AGGREGATE ANALYTICS</span>
+    <h2>Academic Health & Institutional Metrics</h2>
     
     <div class="big-progress">
       <span>Average Attendance</span>
@@ -61,25 +64,279 @@
   </div>
 
   <div class="panel ai-panel">
-    <span class="eyebrow">✦ AI INSIGHTS</span>
-    <h2>Executive Decision Support</h2>
+    <span class="eyebrow">✦ EXECUTIVE DECISION SUPPORT</span>
+    <h2>Institution-Wide AI Monitoring</h2>
     <div class="recommend">
       <span>01</span>
-      <div><b>Targeted Interventions:</b> Focus support on courses with average exam scores below 60%.</div>
+      <div><b>Targeted Remediation:</b> Prioritize tutorial hours for courses where exam averages fall below 65%.</div>
     </div>
     <div class="recommend">
       <span>02</span>
-      <div><b>Attendance Safeguard:</b> Enforce attendance tracking for students nearing the 75% boundary.</div>
+      <div><b>Attendance Safeguard:</b> Automatically issue reminders for students hovering near the 75% cutoff.</div>
     </div>
     <div class="recommend">
       <span>03</span>
-      <div><b>Curriculum Audit:</b> Review course difficulty benchmarks across AI and CS modules.</div>
+      <div><b>Curriculum Audit:</b> AI indicates strong assignment engagement across CS201 and AD202 modules.</div>
     </div>
   </div>
 </section>
 
-<!-- Admin Marks Entry & Override Panel -->
-<section class="panel" style="margin-top: 20px;">
+<!-- SECTION 1: MANAGE STUDENTS (CRUD) -->
+<section class="panel" style="margin-top: 25px;">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">STUDENT DIRECTORY</span>
+      <h2>Manage Registered Students ({{ students_list|length }})</h2>
+    </div>
+    <button type="button" class="btn primary sm" onclick="toggleForm('form-add-student')">+ Add New Student</button>
+  </div>
+
+  <!-- Add Student Form (Collapsible) -->
+  <div id="form-add-student" style="display: none; background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 20px;">
+    <h3 style="margin: 0 0 15px; font-size: 16px;">Register New Student</h3>
+    <form method="POST" action="{{ url_for('admin_add_student') }}">
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="name" class="calc-input" placeholder="e.g. Sneha Patel" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" class="calc-input" placeholder="sneha@demo.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" class="calc-input" value="student123" required>
+        </div>
+      </div>
+
+      <div class="form-grid-3" style="margin-top: 12px;">
+        <div class="form-group">
+          <label>Roll Number</label>
+          <input type="text" name="roll_no" class="calc-input" placeholder="e.g. 23AIDS005" required>
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <input type="text" name="department" class="calc-input" value="AI & Data Science" required>
+        </div>
+        <div class="form-group">
+          <label>Year</label>
+          <select name="year" class="calc-input">
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year" selected>2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">4th Year</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top: 15px; display: flex; gap: 10px;">
+        <button type="submit" class="btn primary sm">Save Student Record</button>
+        <button type="button" class="btn secondary sm" onclick="toggleForm('form-add-student')">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Roll No</th>
+          <th>Student Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Year</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students_list %}
+          <tr>
+            <td><code>{{ s['roll_no'] }}</code></td>
+            <td><b>{{ s['name'] }}</b></td>
+            <td>{{ s['email'] }}</td>
+            <td>{{ s['department'] }}</td>
+            <td><span class="status low">{{ s['year'] }}</span></td>
+            <td>
+              <form method="POST" action="{{ url_for('admin_delete_user', user_id=s['user_id']) }}" onsubmit="return confirm('Are you sure you want to remove this student account?');" style="display: inline;">
+                <button type="submit" class="btn secondary sm" style="color: var(--red); border-color: #fecdd3; padding: 4px 10px;">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SECTION 2: MANAGE TEACHERS (CRUD) -->
+<section class="panel" style="margin-top: 25px;">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">FACULTY DIRECTORY</span>
+      <h2>Manage Faculty & Instructors ({{ teachers_list|length }})</h2>
+    </div>
+    <button type="button" class="btn primary sm" onclick="toggleForm('form-add-teacher')">+ Add New Teacher</button>
+  </div>
+
+  <!-- Add Teacher Form (Collapsible) -->
+  <div id="form-add-teacher" style="display: none; background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 20px;">
+    <h3 style="margin: 0 0 15px; font-size: 16px;">Register Faculty Member</h3>
+    <form method="POST" action="{{ url_for('admin_add_teacher') }}">
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="name" class="calc-input" placeholder="e.g. Dr. Rajesh Khanna" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" class="calc-input" placeholder="rajesh@demo.com" required>
+        </div>
+        <div class="form-group">
+          <label>Temporary Password</label>
+          <input type="password" name="password" class="calc-input" value="teacher123" required>
+        </div>
+      </div>
+      <div style="margin-top: 15px; display: flex; gap: 10px;">
+        <button type="submit" class="btn primary sm">Save Faculty Member</button>
+        <button type="button" class="btn secondary sm" onclick="toggleForm('form-add-teacher')">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Faculty Name</th>
+          <th>Email Address</th>
+          <th>Role</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in teachers_list %}
+          <tr>
+            <td><b>{{ t['name'] }}</b></td>
+            <td>{{ t['email'] }}</td>
+            <td><span class="teacher-tag">Faculty Instructor</span></td>
+            <td>
+              <form method="POST" action="{{ url_for('admin_delete_user', user_id=t['user_id']) }}" onsubmit="return confirm('Remove faculty member?');" style="display: inline;">
+                <button type="submit" class="btn secondary sm" style="color: var(--red); border-color: #fecdd3; padding: 4px 10px;">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SECTION 3: MANAGE COURSES (CRUD) -->
+<section class="panel" style="margin-top: 25px;">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">ACADEMIC CURRICULUM</span>
+      <h2>Manage Courses & Subjects ({{ courses|length }})</h2>
+    </div>
+    <button type="button" class="btn primary sm" onclick="toggleForm('form-add-course')">+ Add New Course</button>
+  </div>
+
+  <!-- Add Course Form (Collapsible) -->
+  <div id="form-add-course" style="display: none; background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 20px;">
+    <h3 style="margin: 0 0 15px; font-size: 16px;">Create New Curriculum Course</h3>
+    <form method="POST" action="{{ url_for('admin_add_course') }}">
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label>Course Name</label>
+          <input type="text" name="name" class="calc-input" placeholder="e.g. Natural Language Processing" required>
+        </div>
+        <div class="form-group">
+          <label>Course Code</label>
+          <input type="text" name="code" class="calc-input" placeholder="e.g. AI301" required>
+        </div>
+        <div class="form-group">
+          <label>Lead Instructor</label>
+          <select name="teacher" class="calc-input" required>
+            {% for t in teachers_list %}
+              <option value="{{ t['name'] }}">{{ t['name'] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid-3" style="margin-top: 12px;">
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category" class="calc-input">
+            <option value="Computer Science">Computer Science</option>
+            <option value="AI & ML" selected>AI & ML</option>
+            <option value="Data Science">Data Science</option>
+            <option value="Mathematics">Mathematics</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Credits</label>
+          <input type="number" name="credits" class="calc-input" value="4" min="1" max="6" required>
+        </div>
+        <div class="form-group">
+          <label>Class Schedule</label>
+          <input type="text" name="schedule" class="calc-input" value="Mon/Wed 11:30 AM - 01:00 PM" required>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 12px;">
+        <label>Course Description</label>
+        <textarea name="description" rows="2" class="calc-input" placeholder="Overview of curriculum..." style="resize: vertical;"></textarea>
+      </div>
+
+      <div class="form-group" style="margin-top: 12px;">
+        <label>Syllabus Modules (semicolon separated)</label>
+        <input type="text" name="syllabus" class="calc-input" placeholder="Module 1: Text Tokenization; Module 2: Transformers & Attention; Module 3: LLM Fine-tuning;">
+      </div>
+
+      <div style="margin-top: 15px; display: flex; gap: 10px;">
+        <button type="submit" class="btn primary sm">Create Course & Auto-generate Quiz</button>
+        <button type="button" class="btn secondary sm" onclick="toggleForm('form-add-course')">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Course Name</th>
+          <th>Instructor</th>
+          <th>Category</th>
+          <th>Credits</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+          <tr>
+            <td><code>{{ c['code'] }}</code></td>
+            <td><b>{{ c['name'] }}</b></td>
+            <td>{{ c['teacher'] }}</td>
+            <td><span class="status low">{{ c['category'] }}</span></td>
+            <td>{{ c['credits'] }} Units</td>
+            <td>
+              <a href="{{ url_for('course_details', course_id=c['id']) }}" class="btn secondary sm" style="padding: 4px 8px;">View</a>
+              <form method="POST" action="{{ url_for('admin_delete_course', course_id=c['id']) }}" onsubmit="return confirm('Delete course?');" style="display: inline;">
+                <button type="submit" class="btn secondary sm" style="color: var(--red); border-color: #fecdd3; padding: 4px 8px;">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SECTION 4: DIRECT MARKS OVERRIDE PANEL -->
+<section class="panel" style="margin-top: 25px;">
   <div class="panel-head">
     <div>
       <span class="eyebrow">ADMINISTRATIVE OVERRIDE</span>
@@ -87,7 +344,7 @@
     </div>
   </div>
   <p style="color: var(--muted); font-size: 14px; margin-top: -10px; margin-bottom: 20px;">
-    Update or record course assessment scores for any registered student.
+    Update or record course assessment scores for any registered student directly.
   </p>
 
   <form method="POST" action="{{ url_for('update_marks') }}">
@@ -97,7 +354,7 @@
         <select name="student_id" id="admin_student_id" class="calc-input" required>
           <option value="" disabled selected>-- Select Student --</option>
           {% for s in students_list %}
-            <option value="{{ s.id }}">{{ s.roll_no }} - {{ s.name }}</option>
+            <option value="{{ s['student_id'] }}">{{ s['roll_no'] }} - {{ s['name'] }}</option>
           {% endfor %}
         </select>
       </div>
@@ -107,7 +364,7 @@
         <select name="course_id" id="admin_course_id" class="calc-input" required>
           <option value="" disabled selected>-- Select Course --</option>
           {% for c in courses %}
-            <option value="{{ c.id }}">{{ c.code }} - {{ c.name }}</option>
+            <option value="{{ c['id'] }}">{{ c['code'] }} - {{ c['name'] }}</option>
           {% endfor %}
         </select>
       </div>
@@ -128,10 +385,58 @@
       </div>
     </div>
 
-    <div style="margin-top: 20px; display: flex; gap: 12px;">
-      <button type="submit" class="btn primary">Update Student Record</button>
+    <div style="margin-top: 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+      <button type="submit" class="btn primary">💾 Update Student Record</button>
       <a href="{{ url_for('calculator') }}" class="btn secondary">Open Marks to Percentage Calculator →</a>
     </div>
   </form>
 </section>
+
+<!-- SECTION 5: RECENT CONTACT INQUIRIES -->
+<section class="panel" style="margin-top: 25px;">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">INCOMING INQUIRIES</span>
+      <h2>Recent Contact Messages & Support Inquiries</h2>
+    </div>
+  </div>
+
+  {% if messages %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>From</th>
+            <th>Email</th>
+            <th>Subject</th>
+            <th>Message</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in messages %}
+            <tr>
+              <td><b>{{ m['name'] }}</b></td>
+              <td>{{ m['email'] }}</td>
+              <td><b>{{ m['subject'] }}</b></td>
+              <td style="max-width: 300px; font-size: 13px; color: var(--muted);">{{ m['message'] }}</td>
+              <td><small>{{ m['created_at'] }}</small></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color: var(--muted); font-size: 14px;">No incoming contact messages at this time.</p>
+  {% endif %}
+</section>
+
+<script>
+function toggleForm(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+  }
+}
+</script>
 {% endblock %}

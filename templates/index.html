@@ -1,53 +1,189 @@
 {% extends "base.html" %}
-{% block title %}Scorer AI | Home{% endblock %}
+{% block title %}Scorer AI | Education Management & Academic Intelligence Portal{% endblock %}
 {% block content %}
+<!-- Hero Section -->
 <section class="hero">
   <div class="hero-copy">
     <div class="eyebrow">WEB DEVELOPMENT × INTEGRATED AI</div>
     <h1>Turn academic data into <span>better decisions.</span></h1>
-    <p>One intelligent portal for students, teachers and administrators to manage academics, monitor performance and receive personalized AI-powered insights.</p>
+    <p>One intelligent portal for students, teachers and administrators to manage academics, submit assignments, take online exams, and receive personalized AI-powered study guidance.</p>
     <div class="actions">
-      <a class="btn primary" href="{{ url_for('login') }}">Open Dashboard →</a>
-      <a class="btn secondary" href="{{ url_for('calculator') }}">🖩 Marks to Percentage Calculator</a>
+      {% if session.get('role') %}
+        <a class="btn primary" href="{{ url_for(session['role'] + '_dashboard') }}">Open Dashboard →</a>
+      {% else %}
+        <a class="btn primary" href="{{ url_for('register') }}">Get Started Free →</a>
+        <a class="btn secondary" href="{{ url_for('login') }}">Sign In</a>
+      {% endif %}
+      <a class="btn secondary" href="{{ url_for('calculator') }}">🖩 Marks Calculator</a>
       <a class="btn secondary" href="{{ url_for('courses') }}">Explore Courses</a>
     </div>
     <div class="mini-stats">
-      <div><strong>3</strong><small>Roles</small></div>
+      <div><strong>3</strong><small>Portal Roles</small></div>
       <div><strong>AI</strong><small>Risk Detection</small></div>
+      <div><strong>100%</strong><small>Real-Time Grading</small></div>
       <div><strong>24/7</strong><small>Academic Insights</small></div>
     </div>
   </div>
+
   <div class="hero-card">
     <div class="card-top"><span>AI Academic Intelligence</span><span class="live">● LIVE</span></div>
-    <div class="score">74<span>%</span></div>
-    <p>Overall class performance</p>
-    <div class="bar"><i style="width:74%"></i></div>
+    <div class="score">78.4<span>%</span></div>
+    <p>Overall institution performance</p>
+    <div class="bar"><i style="width:78.4%"></i></div>
     <div class="insight">
       <span class="spark">✦</span>
-      <div><b>AI Insight</b><br>12 students need attention in Data Structures.</div>
+      <div><b>AI Insight</b><br>Data Structures exam average is 72%. 8 students flagged for revision.</div>
     </div>
     <div class="insight green">
       <span class="spark">✓</span>
-      <div><b>Recommendation</b><br>Increase practice sessions before the next exam.</div>
+      <div><b>Recommendation</b><br>Practice AVL Tree rotations before the semester final.</div>
     </div>
   </div>
 </section>
 
-<section class="section">
-  <div class="section-head"><div><span class="eyebrow">ONE PLATFORM</span><h2>Everything academic, connected.</h2></div></div>
-  <div class="feature-grid">
-    <div class="feature"><span>01</span><h3>Student Experience</h3><p>Courses, attendance, assignments, exams, progress and personalized recommendations.</p></div>
-    <div class="feature"><span>02</span><h3>Teacher Intelligence</h3><p>Manage classes, record marks and instantly identify weak or at-risk students.</p></div>
-    <div class="feature"><span>03</span><h3>Admin Analytics</h3><p>Monitor academic performance, attendance, courses and institution-level trends.</p></div>
-    <div class="feature dark"><span>04</span><h3>AI Academic Engine</h3><p>Combines attendance, assignments and marks to produce risk levels and actionable study guidance.</p></div>
+<!-- Campus Announcements & Notice Board -->
+<section class="section" style="padding-top: 10px;">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">CAMPUS NOTICE BOARD</span>
+      <h2>Official Announcements & Updates</h2>
+    </div>
+    <span class="teacher-tag">✦ Real-Time Feed</span>
+  </div>
+
+  <div class="announcement-grid">
+    {% for a in announcements %}
+      <div class="announce-card">
+        <div class="announce-head">
+          <span class="announce-tag {{ a['category']|lower }}">{{ a['category'] }}</span>
+          <small>{{ a['date'] }}</small>
+        </div>
+        <h3>{{ a['title'] }}</h3>
+        <p>{{ a['content'] }}</p>
+      </div>
+    {% endfor %}
   </div>
 </section>
 
+<!-- Featured Courses Section -->
+<section class="section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">ACADEMIC EXCELLENCE</span>
+      <h2>Featured Curriculum Courses</h2>
+    </div>
+    <a href="{{ url_for('courses') }}" class="btn secondary sm">View All Courses →</a>
+  </div>
+
+  <div class="course-grid">
+    {% for c in courses %}
+      <article class="course-card">
+        <div class="course-top">
+          <span class="course-code">{{ c['code'] }}</span>
+          <span class="course-rating">★ {{ c['rating'] }}</span>
+        </div>
+        <h3>{{ c['name'] }}</h3>
+        <p>{{ c['description'][:85] }}...</p>
+        <div class="course-foot">
+          <small>Instructor: <b>{{ c['teacher'] }}</b></small>
+          <a href="{{ url_for('course_details', course_id=c['id']) }}" class="course-link">Details & Syllabus →</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Top Teachers / Faculty Showcase -->
+<section class="section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">FACULTY SHOWCASE</span>
+      <h2>Distinguished Educators & Mentors</h2>
+    </div>
+  </div>
+
+  <div class="faculty-grid">
+    <div class="faculty-card">
+      <div class="faculty-avatar">P</div>
+      <h3>Dr. Priya Sharma</h3>
+      <p class="faculty-title">Professor & Head of AI</p>
+      <p class="faculty-desc">Ph.D. in Computer Science. Research lead in heuristic search, deep neural architectures, and intelligent tutoring systems.</p>
+      <div class="faculty-badge">Algorithms & AI</div>
+    </div>
+
+    <div class="faculty-card">
+      <div class="faculty-avatar" style="background: #e0e7ff; color: #4338ca;">M</div>
+      <h3>Prof. Michael Vance</h3>
+      <p class="faculty-title">Senior Lecturer in Data Systems</p>
+      <p class="faculty-desc">Expert in distributed ACID architectures, NoSQL databases, and large-scale query optimization engines.</p>
+      <div class="faculty-badge">Database Systems</div>
+    </div>
+
+    <div class="faculty-card">
+      <div class="faculty-avatar" style="background: #fef3c7; color: #b45309;">A</div>
+      <h3>Dr. Ananya Ray</h3>
+      <p class="faculty-title">Associate Professor</p>
+      <p class="faculty-desc">Specializes in Applied Mathematics, Graph Theory, and probabilistic model analysis for academic forecasting.</p>
+      <div class="faculty-badge">Discrete Math</div>
+    </div>
+  </div>
+</section>
+
+<!-- AI Study Tips & Tricks -->
+<section class="section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">STUDY INTELLIGENCE</span>
+      <h2>AI-Recommended Learning Strategies</h2>
+    </div>
+  </div>
+
+  <div class="tips-grid">
+    <div class="tip-card">
+      <span class="tip-icon">🧠</span>
+      <h3>Active Recall & Testing</h3>
+      <p>Self-testing with practice quizzes strengthens neural pathways and boosts exam retention by up to 50% compared to passive reading.</p>
+    </div>
+    <div class="tip-card">
+      <span class="tip-icon">⏳</span>
+      <h3>Spaced Repetition</h3>
+      <p>Review difficult topics across 1-day, 3-day, and 7-day intervals to conquer the Ebbinghaus forgetting curve efficiently.</p>
+    </div>
+    <div class="tip-card">
+      <span class="tip-icon">🎯</span>
+      <h3>Weak-Area Remediation</h3>
+      <p>Scorer AI identifies your lowest scoring subject and automatically calculates needed attendance and assignment recovery points.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Platform Pillars Grid -->
+<section class="section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">ONE PLATFORM</span>
+      <h2>Everything academic, connected.</h2>
+    </div>
+  </div>
+  <div class="feature-grid">
+    <div class="feature"><span>01</span><h3>Student Experience</h3><p>Courses, attendance, assignments, online exams, progress, and personalized recommendations.</p></div>
+    <div class="feature"><span>02</span><h3>Teacher Intelligence</h3><p>Manage classes, publish assignments, record marks, and instantly identify weak or at-risk students.</p></div>
+    <div class="feature"><span>03</span><h3>Admin Analytics</h3><p>Monitor academic performance, attendance, courses, faculty, and institution-level trends.</p></div>
+    <div class="feature dark"><span>04</span><h3>AI Academic Engine</h3><p>Combines attendance, assignments, and exam marks to produce risk levels and actionable study guidance.</p></div>
+  </div>
+</section>
+
+<!-- Interactive Data Flow Banner -->
 <section class="section demo-flow">
   <span class="eyebrow">HOW IT WORKS</span>
   <h2>Data → AI → Action</h2>
   <div class="flow">
-    <div>Attendance<br><b>+</b></div><div>Assignments<br><b>+</b></div><div>Exam Marks<br><b>→</b></div><div>AI Analysis<br><b>→</b></div><div>Risk + Weak Area<br><b>→</b></div><div>Recommendation</div>
+    <div>Attendance (20%)<br><b>+</b></div>
+    <div>Assignments (30%)<br><b>+</b></div>
+    <div>Exam Marks (50%)<br><b>→</b></div>
+    <div>AI Analysis Engine<br><b>→</b></div>
+    <div>Risk + Weak Area<br><b>→</b></div>
+    <div>Actionable Guidance</div>
   </div>
 </section>
 {% endblock %}

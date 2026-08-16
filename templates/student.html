@@ -10,9 +10,11 @@
   <div style="display: flex; gap: 10px; align-items: center;">
     <div class="status {{ analysis['risk']|lower }}"><span></span>{{ analysis['risk'] }} Risk</div>
     <a href="{{ url_for('calculator') }}" class="btn secondary sm">🖩 Marks Calculator</a>
+    <button class="btn secondary sm" onclick="window.print()">🖨 Print Report</button>
   </div>
 </section>
 
+<!-- Metric KPI Cards -->
 <div class="metric-grid">
   <div class="metric">
     <small>Overall Score</small>
@@ -36,14 +38,28 @@
   </div>
 </div>
 
+<!-- Performance Visual Chart Section -->
+<section class="panel" style="margin-bottom: 25px;">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">VISUAL ANALYTICS</span>
+      <h2>Subject-wise Performance & Benchmark Comparison</h2>
+    </div>
+    <small style="color: var(--muted); font-weight: 600;">Attendance (20%) + Assignment (30%) + Exam (50%)</small>
+  </div>
+  <div style="height: 260px; position: relative;">
+    <canvas id="studentPerfChart"></canvas>
+  </div>
+</section>
+
 <section class="dashboard-grid">
+  <!-- Course Performance Table -->
   <div class="panel">
     <div class="panel-head">
       <div>
         <span class="eyebrow">COURSE PERFORMANCE</span>
         <h2>Subject Marks & Percentage Breakdown</h2>
       </div>
-      <button class="btn secondary sm" onclick="window.print()">Print Report</button>
     </div>
     
     <div class="table-wrap">
@@ -56,6 +72,7 @@
             <th>Exam (50%)</th>
             <th>Computed Score</th>
             <th>Grade</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -74,22 +91,26 @@
             <td>
               <span class="grade-badge {{ r['grade_class'] }}">{{ r['grade'] }}</span>
             </td>
+            <td>
+              <a href="{{ url_for('online_exam', course_id=r['course_id']) }}" class="btn secondary sm" title="Take online exam for this subject">📝 Quiz</a>
+            </td>
           </tr>
         {% endfor %}
         </tbody>
       </table>
     </div>
 
-    <!-- Quick Tool Banner -->
-    <div class="promo-box" style="margin-top: 20px; background: #f8fafc; border: 1px dashed var(--line); border-radius: 14px; padding: 16px; display: flex; justify-content: space-between; align-items: center;">
+    <!-- Quick Marks Simulator Box -->
+    <div class="promo-box" style="margin-top: 20px; background: #f8fafc; border: 1px dashed var(--line); border-radius: 14px; padding: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
       <div>
-        <b style="font-size: 14px; color: var(--navy);">Want to simulate what-if marks?</b>
-        <p style="margin: 3px 0 0; font-size: 12px; color: var(--muted);">Use the interactive Marks to Percentage Calculator to test different scores and check resulting grades.</p>
+        <b style="font-size: 14px; color: var(--navy);">Want to simulate what-if scores?</b>
+        <p style="margin: 3px 0 0; font-size: 12px; color: var(--muted);">Use the interactive Marks to Percentage Calculator to test hypothetical scores and check resulting grades.</p>
       </div>
       <a href="{{ url_for('calculator') }}" class="btn primary sm">Launch Calculator →</a>
     </div>
   </div>
 
+  <!-- AI Recommendations & Guidance -->
   <div class="panel ai-panel">
     <div class="panel-head">
       <div>
@@ -110,4 +131,149 @@
     </div>
   </div>
 </section>
+
+<!-- Active Assignments Submission Section -->
+<section class="panel" style="margin-top: 20px;">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">LMS WORKFLOW</span>
+      <h2>Course Assignments & Submissions</h2>
+    </div>
+  </div>
+
+  {% if assignments %}
+    <div class="assignment-grid">
+      {% for a in assignments %}
+        <div class="assign-panel-card">
+          <div class="assign-header">
+            <div>
+              <span class="course-code">{{ a['course_code'] }}</span>
+              <h3 style="margin: 4px 0 0; font-size: 17px;">{{ a['title'] }}</h3>
+              <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);">{{ a['description'] }}</p>
+            </div>
+            <div>
+              {% if a['sub_status'] %}
+                <span class="status low"><span></span>{{ a['sub_status'] }}</span>
+              {% else %}
+                <span class="status high"><span></span>Pending</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div style="margin: 12px 0; font-size: 12.5px; color: var(--muted);">
+            <b>Due Date:</b> {{ a['due_date'] }} • <b>Max Marks:</b> {{ a['max_marks'] }}
+          </div>
+
+          {% if a['sub_feedback'] %}
+            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px; font-size: 12.5px; color: #166534; margin-bottom: 12px;">
+              <b>Grade: {{ a['sub_grade'] }}%</b> — {{ a['sub_feedback'] }}
+            </div>
+          {% endif %}
+
+          <form method="POST" action="{{ url_for('submit_assignment', assignment_id=a['id']) }}">
+            <textarea name="submission_text" rows="2" class="calc-input" placeholder="Type or paste your assignment solution notes here..." required style="resize: vertical; font-size: 13px;"></textarea>
+            <div style="margin-top: 8px; text-align: right;">
+              <button type="submit" class="btn primary sm">
+                {% if a['sub_status'] %}Resubmit Solution{% else %}🚀 Submit Solution{% endif %}
+              </button>
+            </div>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="color: var(--muted); font-size: 14px;">No assignments currently published for your enrolled courses.</p>
+  {% endif %}
+</section>
+
+<!-- Online Quizzes & Exams Section -->
+<section class="panel" style="margin-top: 20px;">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">EXAMINATIONS</span>
+      <h2>Online Quizzes & Assessments</h2>
+    </div>
+  </div>
+
+  <div class="exam-list-grid">
+    {% for e in exams %}
+      <div class="exam-badge-card">
+        <div>
+          <span class="course-code">{{ e['course_code'] }}</span>
+          <h3 style="margin: 4px 0 0; font-size: 16px;">{{ e['title'] }}</h3>
+          <small style="color: var(--muted);">Duration: {{ e['duration_mins'] }} Mins • 100 Marks</small>
+        </div>
+        
+        <div style="text-align: right;">
+          {% if e['latest_score'] is not none %}
+            <div style="font-size: 14px; font-weight: 800; color: var(--blue); margin-bottom: 4px;">Score: {{ e['latest_score'] }}%</div>
+          {% endif %}
+          <a href="{{ url_for('online_exam', course_id=e['course_id']) }}" class="btn primary sm">
+            {% if e['latest_score'] is not none %}Retake Quiz →{% else %}Start Online Exam →{% endif %}
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Chart.js Render Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const ctx = document.getElementById('studentPerfChart');
+  if (ctx) {
+    const courseLabels = [{% for r in rows %}"{{ r['name'] }}",{% endfor %}];
+    const courseScores = [{% for r in rows %}{{ r['course_pct'] }},{% endfor %}];
+    const attendanceScores = [{% for r in rows %}{{ r['attendance'] }},{% endfor %}];
+    const examScores = [{% for r in rows %}{{ r['exam'] }},{% endfor %}];
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: courseLabels,
+        datasets: [
+          {
+            label: 'Computed Score (%)',
+            data: courseScores,
+            backgroundColor: '#2563eb',
+            borderRadius: 6
+          },
+          {
+            label: 'Attendance (%)',
+            data: attendanceScores,
+            backgroundColor: '#13a66a',
+            borderRadius: 6
+          },
+          {
+            label: 'Exam Marks (%)',
+            data: examScores,
+            backgroundColor: '#f59e0b',
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100,
+            grid: { color: '#edf2f7' }
+          },
+          x: {
+            grid: { display: false }
+          }
+        },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { boxWidth: 12, font: { family: 'DM Sans', size: 12 } }
+          }
+        }
+      }
+    });
+  }
+});
+</script>
 {% endblock %}

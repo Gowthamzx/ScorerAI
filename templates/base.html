@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Scorer AI{% endblock %}</title>
+  <title>{% block title %}Scorer AI — Education Management & Academic Intelligence Portal{% endblock %}</title>
+  <meta name="description" content="Scorer AI Education Management Portal - Academic intelligence, course management, online assignments, exams, and predictive risk scoring.">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <!-- Chart.js CDN for visual analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 <header class="nav">
@@ -15,21 +18,43 @@
     <a href="{{ url_for('calculator') }}"><span>🖩</span> Marks Calculator</a>
     <a href="{{ url_for('contact') }}">Contact</a>
     {% if session.get('role') %}
-      <a class="nav-pill" href="{{ url_for(session['role'] + '_dashboard') }}">Dashboard</a>
-      <a href="{{ url_for('logout') }}">Logout</a>
+      <a class="nav-pill" href="{{ url_for(session['role'] + '_dashboard') }}">
+        {% if session['role'] == 'student' %}🎓 Student Dashboard
+        {% elif session['role'] == 'teacher' %}👨‍🏫 Faculty Dashboard
+        {% else %}⚙️ Admin Dashboard{% endif %}
+      </a>
+      <a href="{{ url_for('profile') }}" title="My Profile">👤 Profile</a>
+      <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
     {% else %}
-      <a class="nav-pill" href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('register') }}">Register</a>
+      <a class="nav-pill" href="{{ url_for('login') }}">Sign In →</a>
     {% endif %}
   </nav>
 </header>
 <main>
   {% with messages = get_flashed_messages() %}
     {% if messages %}
-      <div class="flash">{{ messages[0] }}</div>
+      {% for msg in messages %}
+        <div class="flash">
+          <span>✦</span>
+          <div>{{ msg }}</div>
+        </div>
+      {% endfor %}
     {% endif %}
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
-<footer>Scorer AI • Web Development × Integrated AI</footer>
+<footer>
+  <div class="footer-content">
+    <div class="footer-brand"><span>◆</span> Scorer <b>AI</b> — Education Management & Intelligence Portal</div>
+    <div class="footer-links">
+      <a href="{{ url_for('home') }}">Home</a> • 
+      <a href="{{ url_for('courses') }}">Courses</a> • 
+      <a href="{{ url_for('calculator') }}">Marks Calculator</a> • 
+      <a href="{{ url_for('contact') }}">Contact & FAQ</a>
+    </div>
+    <small>© 2026 Scorer AI Portal. Built for Academic Excellence & Continuous Learning.</small>
+  </div>
+</footer>
 </body>
 </html>

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}My Profile | Scorer AI{% endblock %}
+{% block content %}
+<section class="dash-head">
+  <div>
+    <span class="eyebrow">ACCOUNT SETTINGS</span>
+    <h1>User Profile & Credentials.</h1>
+    <p>Manage your account personal details, department affiliations, and security credentials.</p>
+  </div>
+  <a href="{{ url_for(session['role'] + '_dashboard') }}" class="btn secondary sm">← Back to Dashboard</a>
+</section>
+
+<div class="dashboard-grid">
+  <!-- Profile Edit Form -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">PERSONAL DETAILS</span>
+        <h2>Update Profile Info</h2>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('profile') }}">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="name" class="calc-input" value="{{ user['name'] }}" required>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" class="calc-input" value="{{ user['email'] }}" disabled style="background: #f1f5f9; cursor: not-allowed;">
+          <small class="hint">Email address cannot be changed.</small>
+        </div>
+      </div>
+
+      {% if user['role'] == 'student' and student %}
+      <div class="form-grid-3" style="margin-top: 15px;">
+        <div class="form-group">
+          <label>Roll Number</label>
+          <input type="text" class="calc-input" value="{{ student['roll_no'] }}" disabled style="background: #f1f5f9; cursor: not-allowed;">
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <input type="text" name="department" class="calc-input" value="{{ student['department'] }}" required>
+        </div>
+        <div class="form-group">
+          <label>Year of Study</label>
+          <select name="year" class="calc-input">
+            <option value="1st Year" {% if student['year'] == '1st Year' %}selected{% endif %}>1st Year</option>
+            <option value="2nd Year" {% if student['year'] == '2nd Year' %}selected{% endif %}>2nd Year</option>
+            <option value="3rd Year" {% if student['year'] == '3rd Year' %}selected{% endif %}>3rd Year</option>
+            <option value="4th Year" {% if student['year'] == '4th Year' %}selected{% endif %}>4th Year</option>
+          </select>
+        </div>
+      </div>
+      {% endif %}
+
+      <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--line);">
+        <label style="font-weight: 700; font-size: 14px; display: block; margin-bottom: 6px;">New Password (leave blank to keep current)</label>
+        <input type="password" name="password" class="calc-input" placeholder="Enter new password if updating">
+      </div>
+
+      <div style="margin-top: 25px;">
+        <button type="submit" class="btn primary">💾 Save Changes</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Role & Account Info Card -->
+  <div class="panel ai-panel">
+    <span class="eyebrow">✦ ACCOUNT TYPE</span>
+    <h2>Role & Permissions</h2>
+    <div style="margin: 15px 0;">
+      <div style="display: inline-block; padding: 6px 14px; border-radius: 20px; background: rgba(94, 234, 212, 0.15); color: #5eead4; font-weight: 800; text-transform: uppercase; font-size: 12px;">
+        {{ user['role'] }}
+      </div>
+    </div>
+    <div class="recommend">
+      <span>✓</span>
+      <div><b>Security Status:</b> Active Session. Role-based authorization enforced across all portals.</div>
+    </div>
+    <div class="recommend">
+      <span>✦</span>
+      <div><b>AI Diagnostics:</b> Continuous sync with performance logs and evaluation metrics.</div>
+    </div>
+    <div class="ai-note">
+      For department or major re-assignments, contact your institution administrator via the Contact & Support page.
+    </div>
+  </div>
+</div>
+{% endblock %}

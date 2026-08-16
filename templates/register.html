@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Register Account | Scorer AI{% endblock %}
+{% block content %}
+<section class="login-wrap">
+  <div class="login-info">
+    <span class="eyebrow">GET STARTED</span>
+    <h1>Join Scorer AI Portal.</h1>
+    <p>Create an account to enroll in courses, submit assignments, take automated online quizzes, and receive personalized AI academic guidance.</p>
+    <div class="role-list">
+      <span>🎓 Student Portal</span>
+      <span>👨‍🏫 Faculty Access</span>
+      <span>📊 Real-Time Analytics</span>
+    </div>
+  </div>
+
+  <form class="login-card" method="POST" action="{{ url_for('register') }}">
+    <h2>Create Account</h2>
+    
+    <label for="role">Select Your Role</label>
+    <select name="role" id="role" class="calc-input" style="margin-bottom: 12px;" required onchange="toggleStudentFields(this.value)">
+      <option value="student" selected>Student (Learner)</option>
+      <option value="teacher">Teacher (Instructor / Faculty)</option>
+    </select>
+
+    <label for="name">Full Name</label>
+    <input type="text" name="name" id="name" placeholder="e.g. John Doe" class="calc-input" required>
+
+    <label for="email">Email Address</label>
+    <input type="email" name="email" id="email" placeholder="you@university.edu" class="calc-input" required>
+
+    <label for="password">Password</label>
+    <input type="password" name="password" id="password" placeholder="••••••••" class="calc-input" required>
+
+    <!-- Student Specific Fields -->
+    <div id="student-fields" style="margin-top: 10px;">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="roll_no">Roll Number / ID</label>
+          <input type="text" name="roll_no" id="roll_no" placeholder="e.g. 24AIDS050" class="calc-input">
+        </div>
+        <div class="form-group">
+          <label for="year">Year of Study</label>
+          <select name="year" id="year" class="calc-input">
+            <option value="1st Year">1st Year</option>
+            <option value="2nd Year" selected>2nd Year</option>
+            <option value="3rd Year">3rd Year</option>
+            <option value="4th Year">4th Year</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 10px;">
+        <label for="department">Department</label>
+        <select name="department" id="department" class="calc-input">
+          <option value="AI & Data Science" selected>AI & Data Science</option>
+          <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+          <option value="Information Technology">Information Technology</option>
+          <option value="Electronics & Communication">Electronics & Communication</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="submit" class="btn primary full" style="margin-top: 20px;">Create Account →</button>
+    
+    <div style="text-align: center; margin-top: 16px; font-size: 13.5px; color: var(--muted);">
+      Already have an account? <a href="{{ url_for('login') }}" style="color: var(--blue); font-weight: 700;">Sign in here</a>
+    </div>
+  </form>
+</section>
+
+<script>
+function toggleStudentFields(role) {
+  const studentDiv = document.getElementById('student-fields');
+  if (role === 'student') {
+    studentDiv.style.display = 'block';
+  } else {
+    studentDiv.style.display = 'none';
+  }
+}
+</script>
+{% endblock %}

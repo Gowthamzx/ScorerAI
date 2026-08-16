@@ -1,10 +1,104 @@
 {% extends "base.html" %}
-{% block title %}Contact | Scorer AI{% endblock %}
+{% block title %}Contact & Academic Support | Scorer AI{% endblock %}
 {% block content %}
-<section class="page-title"><span class="eyebrow">SUPPORT</span><h1>Contact Scorer AI</h1><p>For platform support, academic workflow questions or demonstration requests.</p></section>
-<section class="contact-grid">
-  <div class="contact-card"><span>01</span><h3>Academic Support</h3><p>Support for courses, attendance, assignments and examinations.</p></div>
-  <div class="contact-card"><span>02</span><h3>Technical Support</h3><p>Help with accounts, dashboards and platform access.</p></div>
-  <div class="contact-card"><span>03</span><h3>AI Insights</h3><p>Understand risk levels, weak subjects and recommendations.</p></div>
+<section class="page-title">
+  <span class="eyebrow">SUPPORT & ASSISTANCE</span>
+  <h1>Contact Scorer AI Portal</h1>
+  <p>Get in touch with academic counselors, platform support engineers, or browse our frequently asked questions.</p>
 </section>
+
+<!-- Direct Contact Details Grid -->
+<section class="contact-grid" style="margin-bottom: 30px;">
+  <div class="contact-card">
+    <span class="contact-badge">📍</span>
+    <h3>Campus Address</h3>
+    <p>Scorer AI Innovation Hub<br>420 Knowledge Avenue, Tech Park<br>Chennai, TN 600113</p>
+  </div>
+  <div class="contact-card">
+    <span class="contact-badge">📞</span>
+    <h3>Direct Lines</h3>
+    <p>Academic Support: +91 44 2800 1234<br>Tech Desk: +91 44 2800 5678<br>Mon – Fri, 9:00 AM – 6:00 PM</p>
+  </div>
+  <div class="contact-card">
+    <span class="contact-badge">✉️</span>
+    <h3>Email Support</h3>
+    <p>Academic: support@scorerai.edu<br>Registrar: admissions@scorerai.edu<br>AI Team: ai-help@scorerai.edu</p>
+  </div>
+</section>
+
+<div class="dashboard-grid">
+  <!-- Interactive Contact Form -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">SUBMIT INQUIRY</span>
+        <h2>Send Us a Message</h2>
+      </div>
+    </div>
+    <p style="color: var(--muted); font-size: 14px; margin-top: -10px; margin-bottom: 20px;">
+      Have a question regarding grades, course registration, or platform tools? Fill out the form below.
+    </p>
+
+    <form method="POST" action="{{ url_for('contact') }}">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="c-name">Your Full Name</label>
+          <input type="text" name="name" id="c-name" class="calc-input" placeholder="e.g. Priya Sundaram" required>
+        </div>
+        <div class="form-group">
+          <label for="c-email">Email Address</label>
+          <input type="email" name="email" id="c-email" class="calc-input" placeholder="you@university.edu" required>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 15px;">
+        <label for="c-subject">Subject</label>
+        <input type="text" name="subject" id="c-subject" class="calc-input" placeholder="e.g. Question regarding attendance requirement calculation" required>
+      </div>
+
+      <div class="form-group" style="margin-top: 15px;">
+        <label for="c-message">Message Details</label>
+        <textarea name="message" id="c-message" rows="5" class="calc-input" placeholder="Type your detailed message or question here..." required style="resize: vertical;"></textarea>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <button type="submit" class="btn primary">✉️ Send Message →</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Interactive FAQ Accordion -->
+  <div>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">KNOWLEDGE BASE</span>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary><b>How is the weighted overall score calculated?</b></summary>
+          <p>The academic score formula applies weightages: <code>20% Attendance + 30% Assignment Score + 50% Exam Marks</code>. This produces an accurate cumulative assessment score.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary><b>What is the mandatory attendance threshold?</b></summary>
+          <p>Institutional policy requires minimum <b>75% attendance</b>. The AI engine flags students below 75% as Medium/High Risk and calculates exact lectures needed to recover.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary><b>How does the AI identify weak subjects?</b></summary>
+          <p>The AI Engine scans performance rows across courses, computes assignment + exam averages, and isolates the subject with the lowest score for priority revision.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary><b>How do online exams affect my grade?</b></summary>
+          <p>When you complete an online quiz, your score is instantly graded and synced directly into your semester performance records.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}

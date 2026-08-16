@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{{ course['name'] }} | Scorer AI{% endblock %}
+{% block content %}
+<section class="dash-head">
+  <div>
+    <span class="eyebrow">{{ course['category'] }} • {{ course['code'] }}</span>
+    <h1>{{ course['name'] }}</h1>
+    <p>{{ course['description'] }}</p>
+  </div>
+  <div>
+    {% if session.get('role') == 'student' %}
+      {% if is_enrolled %}
+        <span class="status low"><span></span>Enrolled & Active</span>
+      {% else %}
+        <form method="POST" action="{{ url_for('enroll_course', course_id=course['id']) }}">
+          <button type="submit" class="btn primary">🎓 Enroll in Course</button>
+        </form>
+      {% endif %}
+    {% elif not session.get('role') %}
+      <a href="{{ url_for('login') }}" class="btn primary">Sign In to Enroll →</a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Course Key Metric Badges -->
+<div class="metric-grid">
+  <div class="metric">
+    <small>Course Code</small>
+    <strong>{{ course['code'] }}</strong>
+    <em>Department core</em>
+  </div>
+  <div class="metric">
+    <small>Credits</small>
+    <strong>{{ course['credits'] }}</strong>
+    <em>Academic units</em>
+  </div>
+  <div class="metric ai">
+    <small>Rating</small>
+    <strong>★ {{ course['rating'] }}</strong>
+    <em>Student evaluation</em>
+  </div>
+  <div class="metric">
+    <small>Schedule</small>
+    <div style="font-weight: 700; font-size: 15px; margin-top: 10px; color: var(--navy);">{{ course['schedule'] }}</div>
+    <em>Campus Lecture Hall</em>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <!-- Left Side: Syllabus & Modules -->
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">CURRICULUM BREAKDOWN</span>
+        <h2>Course Syllabus & Modules</h2>
+      </div>
+    </div>
+
+    <div class="syllabus-list">
+      {% if syllabus_modules %}
+        {% for mod in syllabus_modules %}
+          <div class="syllabus-item">
+            <div class="mod-num">0{{ loop.index }}</div>
+            <div class="mod-content">
+              <b>{{ mod.split(':')[0] }}</b>
+              <p>{{ mod.split(':')[1] if ':' in mod else mod }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="syllabus-item">
+          <div class="mod-num">01</div>
+          <div class="mod-content">
+            <b>Core Theoretical Foundations</b>
+            <p>Fundamental principles, algorithmic proofs, complexity theory, and architectural building blocks.</p>
+          </div>
+        </div>
+        <div class="syllabus-item">
+          <div class="mod-num">02</div>
+          <div class="mod-content">
+            <b>Hands-on Laboratory Applications</b>
+            <p>Practical coding assignments, automated benchmarks, and real-world system implementations.</p>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Assignments & Assessments in this Course -->
+    <div style="margin-top: 30px;">
+      <span class="eyebrow">COURSE ASSESSMENTS</span>
+      <h3 style="margin-top: 4px; font-size: 20px;">Active Assignments</h3>
+      {% if assignments %}
+        <div class="assignment-list" style="margin-top: 15px;">
+          {% for a in assignments %}
+            <div class="assign-card">
+              <div>
+                <b>{{ a['title'] }}</b>
+                <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);">{{ a['description'] }}</p>
+                <small style="color: var(--blue); font-weight: 700; display: inline-block; margin-top: 6px;">Due: {{ a['due_date'] }} • Max Marks: {{ a['max_marks'] }}</small>
+              </div>
+              {% if session.get('role') == 'student' %}
+                <a href="{{ url_for('student_dashboard') }}" class="btn secondary sm">Open in Dashboard →</a>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color: var(--muted); font-size: 14px; margin-top: 10px;">No open assignments at this time.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right Side: Teacher Info & Actions -->
+  <div>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">FACULTY & INSTRUCTOR</span>
+          <h2>Teacher Profile</h2>
+        </div>
+      </div>
+      <div style="display: flex; gap: 15px; align-items: center; margin: 15px 0;">
+        <div style="width: 54px; height: 54px; border-radius: 50%; background: var(--blue-soft); border: 2px solid var(--blue); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: var(--blue);">
+          {{ course['teacher'][0] }}
+        </div>
+        <div>
+          <h3 style="margin: 0; font-size: 18px;">{{ course['teacher'] }}</h3>
+          <p style="margin: 2px 0 0; font-size: 13px; color: var(--muted);">Lead Instructor • Department of {{ course['category'] }}</p>
+        </div>
+      </div>
+      <div style="font-size: 13.5px; line-height: 1.6; color: #4b5563; margin-bottom: 20px;">
+        Specializes in advanced computational intelligence, algorithm design, and applied machine learning systems.
+      </div>
+      <div style="background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-size: 13px;">
+        <div><b>Office Hours:</b> Mon & Thu, 3:00 PM – 5:00 PM</div>
+        <div style="margin-top: 6px;"><b>Lecture Hall:</b> Academic Block 3, Room 402</div>
+      </div>
+    </div>
+
+    <!-- Online Quiz Card -->
+    <div class="panel ai-panel">
+      <span class="eyebrow">✦ ONLINE ASSESSMENT</span>
+      <h2>Course Knowledge Quiz</h2>
+      <p style="font-size: 13.5px; line-height: 1.5; color: #cbd5e1; margin: 10px 0 20px;">
+        Test your understanding of {{ course['code'] }} through instant auto-graded multiple choice assessments.
+      </p>
+      {% if session.get('role') == 'student' %}
+        <a href="{{ url_for('online_exam', course_id=course['id']) }}" class="btn primary sm" style="background: #5eead4; color: #0d1d31; font-weight: 800;">
+          📝 Launch Online Exam →
+        </a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn secondary sm" style="color: #fff; border-color: rgba(255,255,255,0.3);">
+          Sign In as Student to Take Quiz
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
