@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Login | Scorer AI{% endblock %}
+{% block content %}
+<section class="login-wrap">
+  <div class="login-info">
+    <span class="eyebrow">SECURE ACCESS</span>
+    <h1>Welcome back.</h1>
+    <p>Choose your role through your account. Every role gets a focused dashboard.</p>
+    <div class="role-list"><span>Student</span><span>Teacher</span><span>Administrator</span></div>
+  </div>
+  <form class="login-card" method="POST">
+    <h2>Sign in</h2>
+    <label>Email</label><input type="email" name="email" placeholder="you@example.com" required>
+    <label>Password</label><input type="password" name="password" placeholder="••••••••" required>
+    <button class="btn primary full">Login →</button>
+    <div class="demo-login">
+      <b>Demo accounts</b>
+      <small>Student: student@demo.com / student123</small>
+      <small>Teacher: teacher@demo.com / teacher123</small>
+      <small>Admin: admin@demo.com / admin123</small>
+    </div>
+  </form>
+</section>
+{% endblock %}

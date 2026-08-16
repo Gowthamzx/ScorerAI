@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Courses | Scorer AI{% endblock %}
+{% block content %}
+<section class="page-title"><span class="eyebrow">ACADEMIC CATALOG</span><h1>Explore Courses</h1><p>Searchable course catalog with teachers and course codes.</p></section>
+<section class="course-grid">
+{% for c in courses %}
+  <article class="course-card">
+    <div class="course-code">{{ c['code'] }}</div>
+    <h3>{{ c['name'] }}</h3>
+    <p>Instructor: {{ c['teacher'] }}</p>
+    <a href="{{ url_for('login') }}">Enroll / Access →</a>
+  </article>
+{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+{% block title %}Marks to Percentage Calculator | Scorer AI{% endblock %}
+{% block content %}
+<section class="dash-head">
+  <div>
+    <span class="eyebrow">ACADEMIC TOOLS</span>
+    <h1>Marks to Percentage Calculator.</h1>
+    <p>Enter your subject marks and maximum marks to instantly compute total percentage, letter grades, CGPA, and AI-driven performance diagnostics.</p>
+  </div>
+  <div class="teacher-tag">✦ Live Real-Time Engine</div>
+</section>
+
+<div class="calc-grid">
+  <!-- Left Side: Interactive Subject Marks Input -->
+  <div class="calc-panel">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">INPUT MARKS</span>
+        <h2>Subject Marks Breakdown</h2>
+      </div>
+      <div class="calc-actions">
+        <button type="button" class="btn secondary sm" id="btn-add-subject">+ Add Subject</button>
+        <button type="button" class="btn secondary sm" id="btn-reset">Reset</button>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('calculator') }}" id="marks-form">
+      <div class="table-wrap">
+        <table class="calc-table" id="subjects-table">
+          <thead>
+            <tr>
+              <th style="width: 40%;">Subject Name</th>
+              <th style="width: 25%;">Marks Obtained</th>
+              <th style="width: 20%;">Max Marks</th>
+              <th style="width: 15%; text-align: center;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="subjects-tbody">
+            {% if subjects_data %}
+              {% for s in subjects_data %}
+              <tr class="subject-row">
+                <td>
+                  <input type="text" name="subject_name[]" class="calc-input subj-name" value="{{ s.name }}" placeholder="e.g. Mathematics" required>
+                </td>
+                <td>
+                  <input type="number" step="0.5" min="0" name="marks_obtained[]" class="calc-input marks-obt" value="{{ s.obtained }}" placeholder="85" required>
+                </td>
+                <td>
+                  <input type="number" step="1" min="1" name="max_marks[]" class="calc-input marks-max" value="{{ s.max_marks }}" placeholder="100" required>
+                </td>
+                <td style="text-align: center;">
+                  <button type="button" class="btn-del-row" title="Remove Subject">×</button>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr class="subject-row">
+                <td><input type="text" name="subject_name[]" class="calc-input subj-name" value="Data Structures" placeholder="Subject name" required></td>
+                <td><input type="number" step="0.5" min="0" name="marks_obtained[]" class="calc-input marks-obt" value="85" placeholder="85" required></td>
+                <td><input type="number" step="1" min="1" name="max_marks[]" class="calc-input marks-max" value="100" placeholder="100" required></td>
+                <td style="text-align: center;"><button type="button" class="btn-del-row" title="Remove Subject">×</button></td>
+              </tr>
+              <tr class="subject-row">
+                <td><input type="text" name="subject_name[]" class="calc-input subj-name" value="Python Programming" placeholder="Subject name" required></td>
+                <td><input type="number" step="0.5" min="0" name="marks_obtained[]" class="calc-input marks-obt" value="92" placeholder="92" required></td>
+                <td><input type="number" step="1" min="1" name="max_marks[]" class="calc-input marks-max" value="100" placeholder="100" required></td>
+                <td style="text-align: center;"><button type="button" class="btn-del-row" title="Remove Subject">×</button></td>
+              </tr>
+              <tr class="subject-row">
+                <td><input type="text" name="subject_name[]" class="calc-input subj-name" value="Database Systems" placeholder="Subject name" required></td>
+                <td><input type="number" step="0.5" min="0" name="marks_obtained[]" class="calc-input marks-obt" value="78" placeholder="78" required></td>
+                <td><input type="number" step="1" min="1" name="max_marks[]" class="calc-input marks-max" value="100" placeholder="100" required></td>
+                <td style="text-align: center;"><button type="button" class="btn-del-row" title="Remove Subject">×</button></td>
+              </tr>
+              <tr class="subject-row">
+                <td><input type="text" name="subject_name[]" class="calc-input subj-name" value="Artificial Intelligence" placeholder="Subject name" required></td>
+                <td><input type="number" step="0.5" min="0" name="marks_obtained[]" class="calc-input marks-obt" value="88" placeholder="88" required></td>
+                <td><input type="number" step="1" min="1" name="max_marks[]" class="calc-input marks-max" value="100" placeholder="100" required></td>
+                <td style="text-align: center;"><button type="button" class="btn-del-row" title="Remove Subject">×</button></td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="calc-foot-actions">
+        <button type="button" class="btn secondary" id="btn-add-subject-bottom">+ Add Another Subject</button>
+        <button type="submit" class="btn primary">Recalculate & Generate Report →</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Right Side: Live Results & AI Diagnostic Card -->
+  <div class="calc-summary-panel">
+    <div class="hero-card calc-result-card">
+      <div class="card-top">
+        <span>PERCENTAGE & EVALUATION</span>
+        <span class="live" id="live-indicator">● REAL-TIME</span>
+      </div>
+
+      <div class="score-display">
+        <div class="score" id="res-percentage">80.6<span>%</span></div>
+        <div class="score-sub" id="res-fraction">403 / 500 Total Marks</div>
+      </div>
+
+      <div class="bar" style="margin: 18px 0 25px;">
+        <i id="res-progress-bar" style="width: 80.6%;"></i>
+      </div>
+
+      <div class="badge-grid">
+        <div class="badge-card">
+          <small>Grade</small>
+          <strong id="res-grade">A+</strong>
+          <span id="res-grade-desc">Excellent</span>
+        </div>
+        <div class="badge-card">
+          <small>CGPA (10.0)</small>
+          <strong id="res-cgpa">8.48</strong>
+          <span id="res-status">Distinction</span>
+        </div>
+        <div class="badge-card">
+          <small>Subjects</small>
+          <strong id="res-subj-count">5</strong>
+          <span>Evaluated</span>
+        </div>
+      </div>
+
+      <div class="calc-ai-box">
+        <div class="ai-box-title">
+          <span class="spark">✦</span>
+          <strong>AI Academic Diagnostics</strong>
+        </div>
+        <div id="res-ai-insights">
+          <div class="insight">
+            <div><b>Analysis:</b> <span id="res-summary-text">Strong academic standing with consistent performance across courses.</span></div>
+          </div>
+          <div class="insight green">
+            <div><b>Weakest Area:</b> <span id="res-weak-text">Focus on improving scores in your lowest subject.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <button type="button" class="btn secondary full" onclick="window.print()" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: #fff;">
+          🖨 Print / Export Grade Sheet
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const tbody = document.getElementById('subjects-tbody');
+  const btnAdd = document.getElementById('btn-add-subject');
+  const btnAddBottom = document.getElementById('btn-add-subject-bottom');
+  const btnReset = document.getElementById('btn-reset');
+
+  const resPct = document.getElementById('res-percentage');
+  const resFraction = document.getElementById('res-fraction');
+  const resProgressBar = document.getElementById('res-progress-bar');
+  const resGrade = document.getElementById('res-grade');
+  const resGradeDesc = document.getElementById('res-grade-desc');
+  const resCgpa = document.getElementById('res-cgpa');
+  const resStatus = document.getElementById('res-status');
+  const resSubjCount = document.getElementById('res-subj-count');
+  const resSummaryText = document.getElementById('res-summary-text');
+  const resWeakText = document.getElementById('res-weak-text');
+
+  function calculateGrade(pct) {
+    if (pct >= 90) return { grade: 'O', label: 'Outstanding', class: 'grade-o' };
+    if (pct >= 80) return { grade: 'A+', label: 'Excellent', class: 'grade-ap' };
+    if (pct >= 70) return { grade: 'A', label: 'Very Good', class: 'grade-a' };
+    if (pct >= 60) return { grade: 'B+', label: 'Good', class: 'grade-bp' };
+    if (pct >= 50) return { grade: 'B', label: 'Above Average', class: 'grade-b' };
+    if (pct >= 40) return { grade: 'C', label: 'Pass', class: 'grade-c' };
+    return { grade: 'F', label: 'Fail / At Risk', class: 'grade-f' };
+  }
+
+  function calculate() {
+    const rows = tbody.querySelectorAll('.subject-row');
+    let totalObt = 0;
+    let totalMax = 0;
+    let count = 0;
+    let subjects = [];
+
+    rows.forEach(row => {
+      const nameInput = row.querySelector('.subj-name');
+      const obtInput = row.querySelector('.marks-obt');
+      const maxInput = row.querySelector('.marks-max');
+
+      const name = nameInput ? nameInput.value.trim() : 'Subject';
+      let obt = parseFloat(obtInput ? obtInput.value : 0) || 0;
+      let maxM = parseFloat(maxInput ? maxInput.value : 100) || 100;
+
+      if (maxM <= 0) maxM = 100;
+      if (obt < 0) obt = 0;
+
+      totalObt += obt;
+      totalMax += maxM;
+      count++;
+
+      const pct = maxM > 0 ? (obt / maxM) * 100 : 0;
+      subjects.push({ name: name || `Subject ${count}`, obt, maxM, pct });
+    });
+
+    if (totalMax === 0 || count === 0) {
+      resPct.innerHTML = `0<span>%</span>`;
+      resFraction.textContent = `0 / 0 Total Marks`;
+      resProgressBar.style.width = '0%';
+      resGrade.textContent = '—';
+      resGradeDesc.textContent = 'No Data';
+      resCgpa.textContent = '0.00';
+      resStatus.textContent = '—';
+      resSubjCount.textContent = '0';
+      return;
+    }
+
+    const overallPct = Math.round((totalObt / totalMax) * 1000) / 10;
+    const boundedPct = Math.max(0, Math.min(100, overallPct));
+    const gradeInfo = calculateGrade(boundedPct);
+    const cgpa = Math.min(10.0, Math.round((boundedPct / 9.5) * 100) / 100).toFixed(2);
+
+    resPct.innerHTML = `${overallPct.toFixed(1)}<span>%</span>`;
+    resFraction.textContent = `${totalObt.toFixed(1)} / ${totalMax.toFixed(0)} Total Marks`;
+    resProgressBar.style.width = `${boundedPct}%`;
+
+    // Color progress bar according to score
+    if (boundedPct >= 75) {
+      resProgressBar.style.background = '#13a66a';
+    } else if (boundedPct >= 50) {
+      resProgressBar.style.background = '#f59e0b';
+    } else {
+      resProgressBar.style.background = '#dc3d4b';
+    }
+
+    resGrade.textContent = gradeInfo.grade;
+    resGradeDesc.textContent = gradeInfo.label;
+    resCgpa.textContent = cgpa;
+    resSubjCount.textContent = count;
+
+    if (boundedPct >= 75) {
+      resStatus.textContent = 'Distinction';
+    } else if (boundedPct >= 60) {
+      resStatus.textContent = 'First Class';
+    } else if (boundedPct >= 40) {
+      resStatus.textContent = 'Passed';
+    } else {
+      resStatus.textContent = 'Needs Improvement';
+    }
+
+    // AI Analysis diagnostics
+    if (subjects.length > 0) {
+      const weakest = subjects.reduce((prev, curr) => prev.pct < curr.pct ? prev : curr);
+      const strongest = subjects.reduce((prev, curr) => prev.pct > curr.pct ? prev : curr);
+
+      if (overallPct >= 85) {
+        resSummaryText.textContent = `Excellent mastery across subjects! Highest achievement in ${strongest.name} (${strongest.pct.toFixed(1)}%).`;
+      } else if (overallPct >= 60) {
+        resSummaryText.textContent = `Consistent academic standing. You have solid understanding in ${strongest.name} (${strongest.pct.toFixed(1)}%).`;
+      } else {
+        resSummaryText.textContent = `Academic Alert: Overall percentage is ${overallPct.toFixed(1)}%. Immediate guided practice is suggested.`;
+      }
+
+      if (weakest.pct < 60) {
+        resWeakText.textContent = `Priority Focus: ${weakest.name} is your lowest scoring subject (${weakest.pct.toFixed(1)}%). Focus on revision and practice questions.`;
+      } else {
+        resWeakText.textContent = `All subjects are comfortably above 60%! Keep maintaining regular problem solving sessions.`;
+      }
+    }
+  }
+
+  function addSubjectRow(name = '', obt = '', maxM = '100') {
+    const tr = document.createElement('tr');
+    tr.className = 'subject-row';
+    tr.innerHTML = `
+      <td><input type="text" name="subject_name[]" class="calc-input subj-name" value="${name}" placeholder="e.g. Mathematics" required></td>
+      <td><input type="number" step="0.5" min="0" name="marks_obtained[]" class="calc-input marks-obt" value="${obt}" placeholder="80" required></td>
+      <td><input type="number" step="1" min="1" name="max_marks[]" class="calc-input marks-max" value="${maxM}" placeholder="100" required></td>
+      <td style="text-align: center;"><button type="button" class="btn-del-row" title="Remove Subject">×</button></td>
+    `;
+    tbody.appendChild(tr);
+    attachRowEvents(tr);
+    calculate();
+  }
+
+  function attachRowEvents(row) {
+    row.querySelectorAll('input').forEach(input => {
+      input.addEventListener('input', calculate);
+    });
+
+    const delBtn = row.querySelector('.btn-del-row');
+    if (delBtn) {
+      delBtn.addEventListener('click', function () {
+        if (tbody.querySelectorAll('.subject-row').length > 1) {
+          row.remove();
+          calculate();
+        } else {
+          alert('You must have at least one subject row.');
+        }
+      });
+    }
+  }
+
+  // Attach to existing rows
+  tbody.querySelectorAll('.subject-row').forEach(row => attachRowEvents(row));
+
+  if (btnAdd) btnAdd.addEventListener('click', () => addSubjectRow());
+  if (btnAddBottom) btnAddBottom.addEventListener('click', () => addSubjectRow());
+
+  if (btnReset) {
+    btnReset.addEventListener('click', () => {
+      tbody.innerHTML = '';
+      addSubjectRow('Data Structures', '85', '100');
+      addSubjectRow('Python Programming', '90', '100');
+      addSubjectRow('Database Systems', '75', '100');
+      addSubjectRow('Artificial Intelligence', '88', '100');
+      calculate();
+    });
+  }
+
+  // Initial calculation
+  calculate();
+});
+</script>
+{% endblock %}

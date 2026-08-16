@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | Scorer AI{% endblock %}
+{% block content %}
+<section class="dash-head">
+  <div>
+    <span class="eyebrow">ADMINISTRATION</span>
+    <h1>Institution Overview & Analytics.</h1>
+    <p>Academic operations, student marks monitoring, and institution-level performance at a glance.</p>
+  </div>
+  <div style="display: flex; gap: 10px; align-items: center;">
+    <div class="teacher-tag">System Healthy</div>
+    <a href="{{ url_for('calculator') }}" class="btn secondary sm">🖩 Marks Calculator</a>
+  </div>
+</section>
+
+<div class="metric-grid admin-metrics">
+  <div class="metric">
+    <small>Students</small>
+    <strong>{{ students }}</strong>
+    <em>Registered learners</em>
+  </div>
+  <div class="metric">
+    <small>Teachers</small>
+    <strong>{{ teachers }}</strong>
+    <em>Academic staff</em>
+  </div>
+  <div class="metric">
+    <small>Courses</small>
+    <strong>{{ course_count }}</strong>
+    <em>Active curriculum</em>
+  </div>
+  <div class="metric ai">
+    <small>Institution Score</small>
+    <strong>{{ overall_inst_pct }}%</strong>
+    <em>Grade <span class="grade-badge {{ inst_grade_class }}">{{ inst_grade }}</span></em>
+  </div>
+</div>
+
+<section class="dashboard-grid">
+  <div class="panel">
+    <span class="eyebrow">ANALYTICS</span>
+    <h2>Academic Health & Aggregate Metrics</h2>
+    
+    <div class="big-progress">
+      <span>Average Attendance</span>
+      <b>{{ avg_att }}%</b>
+      <div class="bar"><i style="width:{{ avg_att }}%"></i></div>
+    </div>
+
+    <div class="big-progress">
+      <span>Average Assignment Score</span>
+      <b>{{ avg_assign }}%</b>
+      <div class="bar"><i style="width:{{ avg_assign }}%; background: var(--purple);"></i></div>
+    </div>
+
+    <div class="big-progress">
+      <span>Average Exam Score</span>
+      <b>{{ avg_exam }}%</b>
+      <div class="bar blue"><i style="width:{{ avg_exam }}%"></i></div>
+    </div>
+  </div>
+
+  <div class="panel ai-panel">
+    <span class="eyebrow">✦ AI INSIGHTS</span>
+    <h2>Executive Decision Support</h2>
+    <div class="recommend">
+      <span>01</span>
+      <div><b>Targeted Interventions:</b> Focus support on courses with average exam scores below 60%.</div>
+    </div>
+    <div class="recommend">
+      <span>02</span>
+      <div><b>Attendance Safeguard:</b> Enforce attendance tracking for students nearing the 75% boundary.</div>
+    </div>
+    <div class="recommend">
+      <span>03</span>
+      <div><b>Curriculum Audit:</b> Review course difficulty benchmarks across AI and CS modules.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Admin Marks Entry & Override Panel -->
+<section class="panel" style="margin-top: 20px;">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">ADMINISTRATIVE OVERRIDE</span>
+      <h2>Direct Marks & Assessment Management</h2>
+    </div>
+  </div>
+  <p style="color: var(--muted); font-size: 14px; margin-top: -10px; margin-bottom: 20px;">
+    Update or record course assessment scores for any registered student.
+  </p>
+
+  <form method="POST" action="{{ url_for('update_marks') }}">
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label for="admin_student_id">Select Student</label>
+        <select name="student_id" id="admin_student_id" class="calc-input" required>
+          <option value="" disabled selected>-- Select Student --</option>
+          {% for s in students_list %}
+            <option value="{{ s.id }}">{{ s.roll_no }} - {{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="admin_course_id">Select Course</label>
+        <select name="course_id" id="admin_course_id" class="calc-input" required>
+          <option value="" disabled selected>-- Select Course --</option>
+          {% for c in courses %}
+            <option value="{{ c.id }}">{{ c.code }} - {{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-grid-3" style="margin-top: 15px;">
+      <div class="form-group">
+        <label for="admin_att">Attendance (%)</label>
+        <input type="number" step="0.5" min="0" max="100" name="attendance" id="admin_att" class="calc-input" placeholder="85" value="85" required>
+      </div>
+      <div class="form-group">
+        <label for="admin_assign">Assignment (0-100)</label>
+        <input type="number" step="0.5" min="0" max="100" name="assignment" id="admin_assign" class="calc-input" placeholder="80" value="80" required>
+      </div>
+      <div class="form-group">
+        <label for="admin_exam">Exam (0-100)</label>
+        <input type="number" step="0.5" min="0" max="100" name="exam" id="admin_exam" class="calc-input" placeholder="80" value="80" required>
+      </div>
+    </div>
+
+    <div style="margin-top: 20px; display: flex; gap: 12px;">
+      <button type="submit" class="btn primary">Update Student Record</button>
+      <a href="{{ url_for('calculator') }}" class="btn secondary">Open Marks to Percentage Calculator →</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

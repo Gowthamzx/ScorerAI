@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard | Scorer AI{% endblock %}
+{% block content %}
+<section class="dash-head">
+  <div>
+    <span class="eyebrow">STUDENT DASHBOARD</span>
+    <h1>Hi, {{ session['name'].split()[0] }}.</h1>
+    <p>{{ student['roll_no'] }} • {{ student['department'] }} • {{ student['year'] }}</p>
+  </div>
+  <div style="display: flex; gap: 10px; align-items: center;">
+    <div class="status {{ analysis['risk']|lower }}"><span></span>{{ analysis['risk'] }} Risk</div>
+    <a href="{{ url_for('calculator') }}" class="btn secondary sm">🖩 Marks Calculator</a>
+  </div>
+</section>
+
+<div class="metric-grid">
+  <div class="metric">
+    <small>Overall Score</small>
+    <strong>{{ analysis['overall'] }}%</strong>
+    <em>Grade: <span class="grade-badge {{ analysis['grade_class'] }}">{{ analysis['grade'] }}</span> ({{ analysis['grade_label'] }})</em>
+  </div>
+  <div class="metric">
+    <small>Estimated CGPA</small>
+    <strong>{{ analysis['cgpa'] }}</strong>
+    <em>On 10.0 scale</em>
+  </div>
+  <div class="metric">
+    <small>Attendance</small>
+    <strong>{{ analysis['attendance'] }}%</strong>
+    <em>Target: 75%+ mandatory</em>
+  </div>
+  <div class="metric ai">
+    <small>Weak Subject</small>
+    <strong class="subject">{{ analysis['weak'] }}</strong>
+    <em>{{ analysis['weak_score'] }}% average score</em>
+  </div>
+</div>
+
+<section class="dashboard-grid">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">COURSE PERFORMANCE</span>
+        <h2>Subject Marks & Percentage Breakdown</h2>
+      </div>
+      <button class="btn secondary sm" onclick="window.print()">Print Report</button>
+    </div>
+    
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Course / Subject</th>
+            <th>Attendance (20%)</th>
+            <th>Assignment (30%)</th>
+            <th>Exam (50%)</th>
+            <th>Computed Score</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            <td>
+              <b>{{ r['name'] }}</b>
+              <div style="font-size: 11px; color: var(--muted);">{{ r['code'] }} • {{ r['teacher'] }}</div>
+            </td>
+            <td>{{ r['attendance'] }}%</td>
+            <td>{{ r['assignment'] }}%</td>
+            <td><b>{{ r['exam'] }}%</b></td>
+            <td>
+              <b style="font-size: 15px; color: var(--blue);">{{ r['course_pct'] }}%</b>
+            </td>
+            <td>
+              <span class="grade-badge {{ r['grade_class'] }}">{{ r['grade'] }}</span>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Quick Tool Banner -->
+    <div class="promo-box" style="margin-top: 20px; background: #f8fafc; border: 1px dashed var(--line); border-radius: 14px; padding: 16px; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <b style="font-size: 14px; color: var(--navy);">Want to simulate what-if marks?</b>
+        <p style="margin: 3px 0 0; font-size: 12px; color: var(--muted);">Use the interactive Marks to Percentage Calculator to test different scores and check resulting grades.</p>
+      </div>
+      <a href="{{ url_for('calculator') }}" class="btn primary sm">Launch Calculator →</a>
+    </div>
+  </div>
+
+  <div class="panel ai-panel">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">✦ AI ENGINE</span>
+        <h2>Personalized Academic Plan</h2>
+      </div>
+    </div>
+
+    {% for rec in analysis['recommendations'] %}
+      <div class="recommend">
+        <span>→</span>
+        <div>{{ rec }}</div>
+      </div>
+    {% endfor %}
+
+    <div class="ai-note">
+      Scorer AI engine continuously calculates weighted percentages across attendance, internal assignments, and semester examinations to provide real-time guidance.
+    </div>
+  </div>
+</section>
+{% endblock %}

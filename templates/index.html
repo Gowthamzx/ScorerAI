@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Scorer AI | Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">WEB DEVELOPMENT × INTEGRATED AI</div>
+    <h1>Turn academic data into <span>better decisions.</span></h1>
+    <p>One intelligent portal for students, teachers and administrators to manage academics, monitor performance and receive personalized AI-powered insights.</p>
+    <div class="actions">
+      <a class="btn primary" href="{{ url_for('login') }}">Open Dashboard →</a>
+      <a class="btn secondary" href="{{ url_for('calculator') }}">🖩 Marks to Percentage Calculator</a>
+      <a class="btn secondary" href="{{ url_for('courses') }}">Explore Courses</a>
+    </div>
+    <div class="mini-stats">
+      <div><strong>3</strong><small>Roles</small></div>
+      <div><strong>AI</strong><small>Risk Detection</small></div>
+      <div><strong>24/7</strong><small>Academic Insights</small></div>
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="card-top"><span>AI Academic Intelligence</span><span class="live">● LIVE</span></div>
+    <div class="score">74<span>%</span></div>
+    <p>Overall class performance</p>
+    <div class="bar"><i style="width:74%"></i></div>
+    <div class="insight">
+      <span class="spark">✦</span>
+      <div><b>AI Insight</b><br>12 students need attention in Data Structures.</div>
+    </div>
+    <div class="insight green">
+      <span class="spark">✓</span>
+      <div><b>Recommendation</b><br>Increase practice sessions before the next exam.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><div><span class="eyebrow">ONE PLATFORM</span><h2>Everything academic, connected.</h2></div></div>
+  <div class="feature-grid">
+    <div class="feature"><span>01</span><h3>Student Experience</h3><p>Courses, attendance, assignments, exams, progress and personalized recommendations.</p></div>
+    <div class="feature"><span>02</span><h3>Teacher Intelligence</h3><p>Manage classes, record marks and instantly identify weak or at-risk students.</p></div>
+    <div class="feature"><span>03</span><h3>Admin Analytics</h3><p>Monitor academic performance, attendance, courses and institution-level trends.</p></div>
+    <div class="feature dark"><span>04</span><h3>AI Academic Engine</h3><p>Combines attendance, assignments and marks to produce risk levels and actionable study guidance.</p></div>
+  </div>
+</section>
+
+<section class="section demo-flow">
+  <span class="eyebrow">HOW IT WORKS</span>
+  <h2>Data → AI → Action</h2>
+  <div class="flow">
+    <div>Attendance<br><b>+</b></div><div>Assignments<br><b>+</b></div><div>Exam Marks<br><b>→</b></div><div>AI Analysis<br><b>→</b></div><div>Risk + Weak Area<br><b>→</b></div><div>Recommendation</div>
+  </div>
+</section>
+{% endblock %}
